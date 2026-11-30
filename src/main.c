@@ -10,12 +10,43 @@ static int string_compare(const char *a, const char *b)
     while (*a && *b) {
         if (*a != *b)
             return 0;
-
         a++;
         b++;
     }
 
     return (*a == '\0' && *b == '\0');
+}
+
+static int string_starts_with(const char *text, const char *prefix)
+{
+    while (*prefix) {
+        if (*text != *prefix)
+            return 0;
+        text++;
+        prefix++;
+    }
+    return 1;
+}
+
+static unsigned int parse_number(const char *text, int *valid)
+{
+    unsigned int number = 0;
+
+    *valid = 0;
+
+    if (*text == '\0')
+        return 0;
+
+    while (*text) {
+        if (*text < '0' || *text > '9')
+            return 0;
+
+        number = number * 10 + (*text - '0');
+        text++;
+    }
+
+    *valid = 1;
+    return number;
 }
 
 static void read_command(char *buffer)
@@ -51,10 +82,12 @@ static void read_command(char *buffer)
 static void show_help(void)
 {
     console_puts("\n--- AVAILABLE COMMANDS ---\n");
-    console_puts("help     - Show all commands\n");
-    console_puts("process  - Display process table\n");
-    console_puts("memory   - Display memory status\n");
-    console_puts("clear    - Clear terminal screen\n");
+    console_puts("help          - Show all commands\n");
+    console_puts("process       - Display process table\n");
+    console_puts("create <name> - Create a process\n");
+    console_puts("kill <pid>    - Terminate a process\n");
+    console_puts("memory        - Display memory status\n");
+    console_puts("clear         - Clear terminal screen\n");
     console_puts("--------------------------\n");
 }
 
@@ -65,6 +98,27 @@ static void execute_command(char *command)
     }
     else if (string_compare(command, "process")) {
         process_list();
+    }
+    else if (string_starts_with(command, "create ")) {
+        char *name = command + 7;
+
+        if (*name == '\0') {
+            console_puts("Usage: create <name>\n");
+            return;
+        }
+
+        process_create(name, 64);
+    }
+    else if (string_starts_with(command, "kill ")) {
+        int valid;
+        unsigned int pid = parse_number(command + 5, &valid);
+
+        if (!valid || pid == 0) {
+            console_puts("Usage: kill <pid>\n");
+            return;
+        }
+
+        process_terminate(pid);
     }
     else if (string_compare(command, "memory")) {
         memory_print_status();
