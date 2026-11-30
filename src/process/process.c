@@ -1,3 +1,4 @@
+
 #include "kernel/process.h"
 #include "kernel/console.h"
 
@@ -69,6 +70,75 @@ int process_terminate(unsigned int pid)
             console_putint(pid);
             console_puts("\n");
 
+            return 1;
+        }
+    }
+
+    console_puts("Error: Process not found!\n");
+    return 0;
+}
+
+int process_start(unsigned int pid)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        Process *p = &process_table[i];
+
+        if (p->active && p->pid == pid) {
+            if (p->state != PROCESS_READY) {
+                console_puts("Error: Process is not Ready!\n");
+                return 0;
+            }
+
+            p->state = PROCESS_RUNNING;
+            console_puts("Process is now Running. PID: ");
+            console_putint(pid);
+            console_puts("\n");
+            return 1;
+        }
+    }
+
+    console_puts("Error: Process not found!\n");
+    return 0;
+}
+
+int process_wait(unsigned int pid)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        Process *p = &process_table[i];
+
+        if (p->active && p->pid == pid) {
+            if (p->state != PROCESS_RUNNING) {
+                console_puts("Error: Only Running process can Wait!\n");
+                return 0;
+            }
+
+            p->state = PROCESS_WAITING;
+            console_puts("Process is now Waiting. PID: ");
+            console_putint(pid);
+            console_puts("\n");
+            return 1;
+        }
+    }
+
+    console_puts("Error: Process not found!\n");
+    return 0;
+}
+
+int process_resume(unsigned int pid)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        Process *p = &process_table[i];
+
+        if (p->active && p->pid == pid) {
+            if (p->state != PROCESS_WAITING) {
+                console_puts("Error: Process is not Waiting!\n");
+                return 0;
+            }
+
+            p->state = PROCESS_READY;
+            console_puts("Process resumed. PID: ");
+            console_putint(pid);
+            console_puts("\n");
             return 1;
         }
     }

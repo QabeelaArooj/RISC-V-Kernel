@@ -1,3 +1,4 @@
+
 #ifndef PROCESS_H
 #define PROCESS_H
 
@@ -23,6 +24,9 @@ typedef struct {
 void process_init(void);
 int process_create(const char *name, unsigned int memory);
 int process_terminate(unsigned int pid);
+int process_start(unsigned int pid);
+int process_wait(unsigned int pid);
+int process_resume(unsigned int pid);
 void process_list(void);
 
 #endif

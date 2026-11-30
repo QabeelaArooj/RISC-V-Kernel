@@ -25,6 +25,7 @@ static int string_starts_with(const char *text, const char *prefix)
         text++;
         prefix++;
     }
+
     return 1;
 }
 
@@ -86,6 +87,9 @@ static void show_help(void)
     console_puts("process       - Display process table\n");
     console_puts("create <name> - Create a process\n");
     console_puts("kill <pid>    - Terminate a process\n");
+    console_puts("start <pid>   - Start a Ready process\n");
+    console_puts("wait <pid>    - Move Running process to Waiting\n");
+    console_puts("resume <pid>  - Resume a Waiting process\n");
     console_puts("memory        - Display memory status\n");
     console_puts("clear         - Clear terminal screen\n");
     console_puts("--------------------------\n");
@@ -93,6 +97,9 @@ static void show_help(void)
 
 static void execute_command(char *command)
 {
+    int valid;
+    unsigned int pid;
+
     if (string_compare(command, "help")) {
         show_help();
     }
@@ -110,8 +117,7 @@ static void execute_command(char *command)
         process_create(name, 64);
     }
     else if (string_starts_with(command, "kill ")) {
-        int valid;
-        unsigned int pid = parse_number(command + 5, &valid);
+        pid = parse_number(command + 5, &valid);
 
         if (!valid || pid == 0) {
             console_puts("Usage: kill <pid>\n");
@@ -119,6 +125,36 @@ static void execute_command(char *command)
         }
 
         process_terminate(pid);
+    }
+    else if (string_starts_with(command, "start ")) {
+        pid = parse_number(command + 6, &valid);
+
+        if (!valid || pid == 0) {
+            console_puts("Usage: start <pid>\n");
+            return;
+        }
+
+        process_start(pid);
+    }
+    else if (string_starts_with(command, "wait ")) {
+        pid = parse_number(command + 5, &valid);
+
+        if (!valid || pid == 0) {
+            console_puts("Usage: wait <pid>\n");
+            return;
+        }
+
+        process_wait(pid);
+    }
+    else if (string_starts_with(command, "resume ")) {
+        pid = parse_number(command + 7, &valid);
+
+        if (!valid || pid == 0) {
+            console_puts("Usage: resume <pid>\n");
+            return;
+        }
+
+        process_resume(pid);
     }
     else if (string_compare(command, "memory")) {
         memory_print_status();
