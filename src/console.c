@@ -6,14 +6,24 @@
 static volatile unsigned char *uart =
     (volatile unsigned char *)UART0;
 
+static volatile unsigned char *uart_lsr =
+    (volatile unsigned char *)(UART0 + 5);
+
 void console_putc(char c)
 {
+    while ((*uart_lsr & 0x20) == 0) {
+    }
+
     *uart = (unsigned char)c;
 }
 
 void console_puts(const char *s)
 {
     while (*s) {
+        if (*s == '\n') {
+            console_putc('\r');
+        }
+
         console_putc(*s++);
     }
 }
@@ -36,4 +46,12 @@ void console_putint(unsigned int n)
     while (i > 0) {
         console_putc(buffer[--i]);
     }
+}
+
+char console_getc(void)
+{
+    while ((*uart_lsr & 0x01) == 0) {
+    }
+
+    return (char)*uart;
 }
