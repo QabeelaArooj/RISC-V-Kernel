@@ -1,0 +1,104 @@
+#include "kernel/process.h"
+#include "kernel/console.h"
+
+static Process process_table[MAX_PROCESSES];
+static unsigned int next_pid = 1;
+
+static const char *state_name(ProcessState state)
+{
+    switch (state) {
+        case PROCESS_NEW: return "New";
+        case PROCESS_READY: return "Ready";
+        case PROCESS_RUNNING: return "Running";
+        case PROCESS_WAITING: return "Waiting";
+        case PROCESS_TERMINATED: return "Terminated";
+        default: return "Unknown";
+    }
+}
+
+void process_init(void)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        process_table[i].active = 0;
+    }
+
+    next_pid = 1;
+}
+
+int process_create(const char *name, unsigned int memory)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        if (!process_table[i].active) {
+            Process *p = &process_table[i];
+
+            p->pid = next_pid++;
+            int j = 0;
+
+            while (name[j] && j < PROCESS_NAME_LENGTH - 1) {
+                p->name[j] = name[j];
+                j++;
+            }
+
+            p->name[j] = '\0';
+            p->state = PROCESS_READY;
+            p->memory_used = memory;
+            p->active = 1;
+
+            console_puts("Process created. PID: ");
+            console_putint(p->pid);
+            console_puts("\n");
+
+            return (int)p->pid;
+        }
+    }
+
+    console_puts("Error: Process table is full!\n");
+    return -1;
+}
+
+int process_terminate(unsigned int pid)
+{
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        if (process_table[i].active &&
+            process_table[i].pid == pid) {
+
+            process_table[i].state = PROCESS_TERMINATED;
+            process_table[i].active = 0;
+
+            console_puts("Process terminated. PID: ");
+            console_putint(pid);
+            console_puts("\n");
+
+            return 1;
+        }
+    }
+
+    console_puts("Error: Process not found!\n");
+    return 0;
+}
+
+void process_list(void)
+{
+    console_puts("\n--- PROCESS TABLE ---\n");
+
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        if (process_table[i].active) {
+            Process *p = &process_table[i];
+
+            console_puts("PID: ");
+            console_putint(p->pid);
+
+            console_puts(" | Name: ");
+            console_puts(p->name);
+
+            console_puts(" | State: ");
+            console_puts(state_name(p->state));
+
+            console_puts(" | Memory: ");
+            console_putint(p->memory_used);
+            console_puts(" KB\n");
+        }
+    }
+
+    console_puts("---------------------\n");
+}
