@@ -85,6 +85,7 @@ static void show_help(void)
     console_puts("\n--- AVAILABLE COMMANDS ---\n");
     console_puts("help          - Show all commands\n");
     console_puts("process       - Display process table\n");
+    console_puts("monitor       - Show process monitoring\n");
     console_puts("create <name> - Create a process\n");
     console_puts("kill <pid>    - Terminate a process\n");
     console_puts("start <pid>   - Start a Ready process\n");
@@ -105,6 +106,9 @@ static void execute_command(char *command)
     }
     else if (string_compare(command, "process")) {
         process_list();
+    }
+    else if (string_compare(command, "monitor")) {
+        process_monitor();
     }
     else if (string_starts_with(command, "create ")) {
         char *name = command + 7;

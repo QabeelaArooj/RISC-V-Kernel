@@ -28,5 +28,6 @@ int process_start(unsigned int pid);
 int process_wait(unsigned int pid);
 int process_resume(unsigned int pid);
 void process_list(void);
+void process_monitor(void);
 
 #endif

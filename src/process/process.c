@@ -172,3 +172,63 @@ void process_list(void)
 
     console_puts("---------------------\n");
 }
+
+void process_monitor(void)
+{
+    unsigned int total = 0;
+    unsigned int new_count = 0;
+    unsigned int ready = 0;
+    unsigned int running = 0;
+    unsigned int waiting = 0;
+
+    for (int i = 0; i < MAX_PROCESSES; i++) {
+        if (process_table[i].active) {
+            total++;
+
+            switch (process_table[i].state) {
+                case PROCESS_NEW:
+                    new_count++;
+                    break;
+                case PROCESS_READY:
+                    ready++;
+                    break;
+                case PROCESS_RUNNING:
+                    running++;
+                    break;
+                case PROCESS_WAITING:
+                    waiting++;
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    console_puts("\n===== PROCESS MONITOR =====\n");
+
+    console_puts("Total Processes: ");
+    console_putint(total);
+    console_puts("\n");
+
+    console_puts("New Processes: ");
+    console_putint(new_count);
+    console_puts("\n");
+
+    console_puts("Ready Processes: ");
+    console_putint(ready);
+    console_puts("\n");
+
+    console_puts("Running Processes: ");
+    console_putint(running);
+    console_puts("\n");
+
+    console_puts("Waiting Processes: ");
+    console_putint(waiting);
+    console_puts("\n");
+
+    console_puts("Available Slots: ");
+    console_putint(MAX_PROCESSES - total);
+    console_puts("\n");
+
+    console_puts("===========================\n");
+}
